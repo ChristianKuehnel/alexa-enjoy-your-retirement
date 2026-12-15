@@ -15,13 +15,13 @@ My Satellite1 and I are in a long-distance relationship. We’re four metres apa
 
 ## The long version: From low-hanging fruit to buried roots
 
-After [picking the low-hanging fruit]({% post_url 2026-11-26-the-low-hanging-fruit %}), I thought I’d keep adding things my speaker could do. But another clever command won’t help if it can’t reliably understand the ones it already knows. Before I add more features, I want to fix the path from what I say to what Home Assistant actually does. I started digging into the audio that reaches speech-to-text and went far enough down that rabbit hole to find the roots.
+After [picking the low-hanging fruit]({{ site.baseurl }}{% post_url 2026-11-26-the-low-hanging-fruit %}), I thought I’d keep adding things my speaker could do. But another clever command won’t help if it can’t reliably understand the ones it already knows. Before I add more features, I want to fix the path from what I say to what Home Assistant actually does. I started digging into the audio that reaches speech-to-text and went far enough down that rabbit hole to find the roots.
 
 I’m doing most of this work with AI. It wrote all the implementation code for these experiments; I bring the ideas, set the direction and ground rules, and decide what to test next. Is the code any good? I honestly don’t know yet. Right now I care about finding the audio pipeline that gives Home Assistant the best chance of getting my commands right. Once I know what’s worth keeping, I can come back and polish the code.
 
 ## Why four metres?
 
-When I [started this project]({% post_url 2026-11-20-alexa-enjoy-your-retirement %}), I liked the sound of the Futureproof Homes Satellite1, but I couldn’t count on it to get my commands right. Four metres is the distance I care about most: can I speak naturally from bed or near the doorway and have Home Assistant do what I asked, as reliably as my Amazon Echo?
+When I [started this project]({{ site.baseurl }}{% post_url 2026-11-20-alexa-enjoy-your-retirement %}), I liked the sound of the Futureproof Homes Satellite1, but I couldn’t count on it to get my commands right. Four metres is the distance I care about most: can I speak naturally from bed or near the doorway and have Home Assistant do what I asked, as reliably as my Amazon Echo?
 
 The wake word works well for me. The trouble starts after the Satellite1 wakes up: speech-to-text might hear “five minutes” when I said “fifteen minutes,” or Home Assistant might get the words right and still miss what I’m asking it to do. I started with the audio that reaches speech-to-text. If I flash different firmware and say the command again, I’m also changing how loudly I speak, where I’m facing, and exactly how I say it. I wanted to take that variation out of the comparison and ask: **what does each audio pipeline give the speech recognizer when the microphone input is exactly the same?**
 
