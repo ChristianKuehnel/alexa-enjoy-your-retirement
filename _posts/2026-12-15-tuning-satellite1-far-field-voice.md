@@ -1,19 +1,27 @@
 ---
 layout: post
-title: "Record once, tune many times: Getting Satellite1 to hear me across the room"
+title: "Hey, over here! Can you hear me now, Satellite1?"
 ---
 
-**Executive summary:** I recorded my Satellite1’s four raw microphone channels once and replayed the same speech through different audio pipelines on my PC. The most useful change was to remove a fixed 10× microphone boost and keep the standard East/West microphone pair. On nine German recordings, Whisper went from 25 word errors to 17, and the pauses got about 13 dB quieter while speech stayed almost as loud. Four-mic beamforming improved a signal measurement but made more transcription errors overall.
+**The short version, shouted from the doorway:** My Satellite1 and I are in a long-distance relationship. We’re four metres apart. Rather than spend an evening repeating myself, I recorded what all four microphones heard and let my PC replay the takes through different setups. The surprise: taking out a built-in microphone boost meant **eight fewer word errors** across nine recordings, while my voice came through at nearly the same volume.
 
-- **The method:** Treat the pipeline settings as an optimization problem. Feed each candidate the same recordings, score the words it gets wrong, and check promising settings on fresh recordings before putting them on the speaker.
-- **The result so far:** A 24-configuration search gave me a concrete reason to keep the 1× East/West baseline for these quiet-room recordings. I still need to test wake words, music playback, and whether it can match my Echo at four metres.
-- **Try it:** [Read the 1× firmware source][firmware-source] or [download the pinned Satellite1 XMOS test build][firmware-release].
+- **Same speech, different settings:** Every setup gets the exact same performance. The PC counts the mistakes. A winner still has to do it again on fresh recordings.
+- **The quiet favorite:** I tried 24 settings in one automated search, and nothing beat the plain East/West microphone pair with no extra boost. The fancier four-mic setup made more mistakes in a separate test. Alexa can keep her shifts until I know the Satellite1 can get the right thing done, even with music playing.
+- **Want to try it?** [See what changed in the firmware][firmware-pr] or [download the Satellite1 test build][firmware-release].
+
+![A Satellite1 sits on a bedside table while someone calls to it from the far doorway, with a measuring tape stretched across the bedroom floor.]({{ '/assets/images/satellite1-doorway.webp' | relative_url }})
+
+## From low-hanging fruit to buried roots
+
+After [picking the low-hanging fruit]({% post_url 2026-11-26-the-low-hanging-fruit %}), I thought I’d keep adding things my speaker could do. But another clever command won’t help if it can’t reliably understand the ones it already knows. Before I add more features, I want to fix the path from what I say to what Home Assistant actually does. I started digging into the audio that reaches speech-to-text and went far enough down that rabbit hole to find the roots.
+
+I’m doing most of this work with AI. It wrote all the implementation code for these experiments; I bring the ideas, set the direction and ground rules, and decide what to test next. Is the code any good? I honestly don’t know yet. Right now I care about finding the audio pipeline that gives Home Assistant the best chance of getting my commands right. Once I know what’s worth keeping, I can come back and polish the code.
 
 ## Why four metres?
 
-When I [started this project]({% post_url 2026-11-20-alexa-enjoy-your-retirement %}), I liked the sound of the Futureproof Homes Satellite1, but I couldn’t count on it to hear me. Four metres is the distance I care about most: can I speak naturally from bed or near the doorway and have Home Assistant do what I asked, as reliably as my Amazon Echo?
+When I [started this project]({% post_url 2026-11-20-alexa-enjoy-your-retirement %}), I liked the sound of the Futureproof Homes Satellite1, but I couldn’t count on it to get my commands right. Four metres is the distance I care about most: can I speak naturally from bed or near the doorway and have Home Assistant do what I asked, as reliably as my Amazon Echo?
 
-A voice command can fail at several points. The wake word might never fire. The audio processing might damage a syllable. Speech-to-text might hear “five minutes” when I said “fifteen minutes.” If I flash different firmware and say the command again, I’m also changing how loudly I speak, where I’m facing, and exactly how I say it. I wanted to take that variation out of the comparison and start with one question: **what does each audio pipeline give the speech recognizer when the microphone input is exactly the same?**
+The wake word works well for me. The trouble starts after the Satellite1 wakes up: speech-to-text might hear “five minutes” when I said “fifteen minutes,” or Home Assistant might get the words right and still miss what I’m asking it to do. I started with the audio that reaches speech-to-text. If I flash different firmware and say the command again, I’m also changing how loudly I speak, where I’m facing, and exactly how I say it. I wanted to take that variation out of the comparison and ask: **what does each audio pipeline give the speech recognizer when the microphone input is exactly the same?**
 
 ## Record the microphones before processing
 
@@ -77,11 +85,17 @@ The workflow has four parts:
 
 The first grid covered 24 combinations: interference cancellation on or off, noise suppression on or off, and six options for output gain (one adaptive mode and five fixed gains). I held the microphone pair, 1× input gain, and echo cancellation constant. On the five tuning takes, decoded twice, the existing East/West host baseline scored **7.59% WER (12/158)**. The top trial reproduced the baseline’s audio byte for byte. The best setting that produced different audio bypassed interference cancellation and scored **10.13% (16/158)**. I only ran this grid on the tuning set. It gave me a reason to keep the existing pipeline, and a way to ask the same question again once I have more representative recordings.
 
-## The next test takes me back to the speaker
+## Outlook: Why didn’t beamforming help at four metres?
 
-Both speaker-reference channels were silent throughout these recordings, so I still don’t know how well the Satellite1 hears me over its own music. I also have just one take explicitly facing the device from four metres. For the next session I plan to record the same five German commands twice at one metre, four metres, and the doorway, and break out the results by position. That should help me see where fixed East/West, automatic pair selection, and beamforming each work best.
+I really expected beamforming to help from across the room. Instead, Whisper made more word errors with beamforming on my direct four-metre take, even though it helped when I spoke toward the ceiling. With only one recording facing the speaker at four metres, I don’t know how often that result would repeat.
 
-Then I want the Satellite1 and Echo in the same position, with the same commands and the misses counted from the beginning. Did the wake word register? Did the right action happen? That’s the test I care about from bed. For now, 1× East/West is my pick for the next on-device test, and the replay setup means I can keep learning from every session after it ends.
+I’ll keep experimenting, and I’ll probably need more recordings at different distances, from different angles, and with the Satellite1 playing music. I want to find out whether the beam is steering where I expect and whether the interference filter after it is changing the result. The current beamforming implementation may need some tweaking. More varied recordings should help me figure out where to start.
+
+## What’s working in your home?
+
+If you’ve been tuning Home Assistant Voice, I’d love to hear what made your everyday commands more reliable. Did you move the speaker, change the audio processing or speech recognizer, or teach Home Assistant another way to understand what you meant? And if you’ve replayed the same recordings through different setups, what won in your room? I’m just as curious about the promising changes that didn’t help.
+
+Share your results in the [optimizer discussion][optimizer-issue]. Even one before-and-after command is useful: what you said, what the recognizer heard, and what Home Assistant actually did.
 
 ## Firmware, downloads, and experiment notes
 
