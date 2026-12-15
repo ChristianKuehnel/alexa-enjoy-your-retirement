@@ -3,7 +3,9 @@ layout: post
 title: "Hey, over here! Can you hear me now, Satellite1?"
 ---
 
-**The short version, shouted from the doorway:** My Satellite1 and I are in a long-distance relationship. We’re four metres apart. Rather than spend an evening repeating myself, I recorded what all four microphones heard and let my PC replay the takes through different setups. The surprise: taking out a built-in microphone boost meant **eight fewer word errors** across nine recordings, while my voice came through at nearly the same volume.
+## The short version
+
+My Satellite1 and I are in a long-distance relationship. We’re four metres apart. Rather than spend an evening repeating myself, I recorded what all four microphones heard and let my PC replay the takes through different setups. The surprise: taking out a built-in microphone boost meant **eight fewer word errors** across nine recordings, while my voice came through at nearly the same volume.
 
 - **Same speech, different settings:** Every setup gets the exact same performance. The PC counts the mistakes. A winner still has to do it again on fresh recordings.
 - **The quiet favorite:** I tried 24 settings in one automated search, and nothing beat the plain East/West microphone pair with no extra boost. The fancier four-mic setup made more mistakes in a separate test. Alexa can keep her shifts until I know the Satellite1 can get the right thing done, even with music playing.
@@ -11,7 +13,7 @@ title: "Hey, over here! Can you hear me now, Satellite1?"
 
 ![A Satellite1 sits on a bedside table while someone calls to it from the far doorway, with a measuring tape stretched across the bedroom floor.]({{ '/assets/images/satellite1-doorway.webp' | relative_url }})
 
-## From low-hanging fruit to buried roots
+## The long version: From low-hanging fruit to buried roots
 
 After [picking the low-hanging fruit]({% post_url 2026-11-26-the-low-hanging-fruit %}), I thought I’d keep adding things my speaker could do. But another clever command won’t help if it can’t reliably understand the ones it already knows. Before I add more features, I want to fix the path from what I say to what Home Assistant actually does. I started digging into the audio that reaches speech-to-text and went far enough down that rabbit hole to find the roots.
 
@@ -90,6 +92,8 @@ The first grid covered 24 combinations: interference cancellation on or off, noi
 I really expected beamforming to help from across the room. Instead, Whisper made more word errors with beamforming on my direct four-metre take, even though it helped when I spoke toward the ceiling. With only one recording facing the speaker at four metres, I don’t know how often that result would repeat.
 
 I’ll keep experimenting, and I’ll probably need more recordings at different distances, from different angles, and with the Satellite1 playing music. I want to find out whether the beam is steering where I expect and whether the interference filter after it is changing the result. The current beamforming implementation may need some tweaking. More varied recordings should help me figure out where to start.
+
+If you’re still here after all those decibels and error tables, I’m guessing you’re also trying to get this thing to do what you ask. I'll keep you posted on my findings on this blog.
 
 ## What’s working in your home?
 
