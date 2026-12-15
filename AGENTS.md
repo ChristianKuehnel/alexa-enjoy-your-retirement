@@ -19,7 +19,8 @@ This is a Jekyll blog on GitHub Pages about replacing Amazon Echo with Home Assi
 
 ## Review and publishing
 
-- For every new blog post, create a new branch from `main` (for example, `post/short-slug`), commit and push to that branch, and open a pull request targeting `main`. Never push new posts directly to `main` or merge their pull requests without the maintainer's explicit approval.
+- Do not commit or push any changes unless the maintainer explicitly asks you to do so. Permission to commit does not imply permission to push.
+- For every new blog post, create a new branch from `main` (for example, `post/short-slug`) and prepare the post locally. After the maintainer authorizes a push, open a pull request targeting `main`. Never push new posts directly to `main` or merge their pull requests without the maintainer's explicit approval.
 - Follow the [README preview setup](README.md#preview-locally). Check changed pages in the browser, including links and images under the project URL prefix. For post changes, also check the home listing and RSS feed.
 - Run `git diff --check`. Keep generated files such as `_site/` and local dependency files out of commits.
 - Keep pull requests focused. Summarize what readers will see change and what you verified.
